@@ -1,0 +1,7 @@
+n=2000000
+p=0.05
+historico=dados/historico.txt
+consultas=dados/consultas.txt
+gabarito=dados/gabarito.txt
+banco=dados/historico_5.db
+saida=dados/saida_5.txt

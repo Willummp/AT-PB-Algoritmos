@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+q1/dados/
+q1/build/
