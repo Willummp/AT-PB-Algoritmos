@@ -28,10 +28,6 @@ def main():
 
     # Abre o SQLite e recria a tabela do historico
     banco = sqlite3.connect(config["banco"])
-    banco.execute("PRAGMA journal_mode=OFF")
-    banco.execute("PRAGMA synchronous=OFF")
-    banco.execute("PRAGMA cache_size=-65536")
-    banco.execute("PRAGMA mmap_size=268435456")
     banco.execute("DROP TABLE IF EXISTS historico")
     banco.execute("CREATE TABLE historico (id TEXT PRIMARY KEY)")
 

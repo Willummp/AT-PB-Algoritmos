@@ -7,8 +7,8 @@ k (hashes): 10
 p teorico: 0.001
 IDs carregados: 2000000
 Memoria da estrutura (MB): 3.428
-Tempo de carga (s): 15.213
-Tempo de consultas (s): 8.58
+Tempo de carga (s): 33.378
+Tempo de consultas (s): 18.719
 Consultas processadas: 500000
 Consultas dispensadas: 249765
 Verificacoes definitivas: 250235

@@ -95,7 +95,7 @@ achou = banco.execute(
 
 Se o identificador existe, o resultado é `ENCONTRADO`. Se não existe, é `NÃO_ENCONTRADO` e o caso é contado como **alarme falso**.
 
-Para reduzir o custo de I/O, a conexão usa `PRAGMA journal_mode=OFF`, `synchronous=OFF`, `cache_size=-65536` (64 MB) e `mmap_size=268435456` (256 MB). Esses ajustes não alteram o resultado das consultas; apenas evitam gravações de journal e mantêm páginas do índice em memória.
+A tabela é criada com `id TEXT PRIMARY KEY`, o que cria o índice B-tree usado nas consultas.
 
 ### 2.5 Streaming e uso de memória
 
@@ -209,8 +209,8 @@ A memória da estrutura é medida com `sys.getsizeof(filtro.bits)`, que contabil
 | Métrica | 5% | 1% | 0,1% |
 |---|---:|---:|---:|
 | Memória da estrutura | 1,487 MB | 2,285 MB | 3,428 MB |
-| Tempo de carga | 11,471 s | 13,843 s | 15,213 s |
-| Tempo de consultas | 8,332 s | 6,529 s | 8,580 s |
+| Tempo de carga | 25,514 s | 31,879 s | 33,378 s |
+| Tempo de consultas | 19,206 s | 18,336 s | 18,719 s |
 | Consultas dispensadas | 237.371 | 247.473 | 249.765 |
 | Verificações definitivas | 262.629 | 252.527 | 250.235 |
 | Alarmes falsos | 12.629 | 2.527 | 235 |
@@ -229,13 +229,13 @@ O ambiente de execução foi:
 | Memória | 7,5 GB |
 | Filesystem dos dados | ext4 nativo do WSL2 |
 
-Os tempos foram medidos com os dados, o banco e a saída no filesystem nativo do WSL2 (ext4). A pasta do projeto no Windows fica em `/mnt/c`, que adiciona uma camada de tradução de I/O; por isso os tempos absolutos podem ser maiores se o programa for executado diretamente nela. A classificação e as contagens não mudam.
+Os tempos foram medidos com os dados, o banco e a saída no filesystem nativo do WSL2 (ext4). A pasta do projeto no Windows fica em `/mnt/c`, que adiciona uma camada de tradução de I/O; por isso os tempos absolutos podem ser maiores se o programa for executado diretamente nela. A classificação e as contagens não mudam. A conexão usa o comportamento padrão do SQLite; o índice vem do `id TEXT PRIMARY KEY`.
 
 **Memória.** O crescimento acompanha o previsto: 1,487 MB com 5%, 2,285 MB com 1% e 3,428 MB com 0,1%. A configuração de 0,1% usa cerca de 2,3 vezes mais memória que a de 5%, porque precisa de 14,38 bits por identificador em vez de 6,24. Mesmo assim, são apenas 3,428 MB para 2.000.000 de identificadores — muito menos que um `set` com todas as strings.
 
-**Carga.** O tempo de carga cresceu de 11,471 s para 15,213 s. A diferença vem do maior número de bits e de hashes por identificador (k passou de 4 para 10). A inserção no SQLite é a mesma nas três configurações e representa boa parte do tempo, o que explica por que o crescimento não é proporcional ao número de hashes.
+**Carga.** O tempo de carga cresceu de 25,514 s para 33,378 s. A diferença vem do maior número de bits e de hashes por identificador (k passou de 4 para 10). A inserção no SQLite é a mesma nas três configurações e representa boa parte do tempo; o journal padrão e a sincronização com o disco deixam essa etapa mais cara. É por isso que o crescimento não é proporcional ao número de hashes.
 
-**Consultas.** Os tempos foram 8,332 s, 6,529 s e 8,580 s. A configuração de 1% foi a mais rápida porque faz menos verificações definitivas que a de 5% (252.527 contra 262.629) e usa menos hashes que a de 0,1% (7 contra 10). A de 0,1% faz apenas 250.235 verificações definitivas, mas cada consulta percorre 10 posições; o custo extra do filtro compensa parte da economia no SQLite. As diferenças são pequenas e mostram que, nessa escala, o tempo é dominado pela leitura das 500.000 linhas, pela escrita da saída e pelas verificações definitivas, não pelo número de hashes.
+**Consultas.** Os tempos foram 19,206 s, 18,336 s e 18,719 s. A configuração de 1% foi a mais rápida porque faz menos verificações definitivas que a de 5% (252.527 contra 262.629) e usa menos hashes que a de 0,1% (7 contra 10). A de 0,1% faz apenas 250.235 verificações definitivas, mas cada consulta percorre 10 posições; o custo extra do filtro compensa parte da economia no SQLite. O SQLite usa o cache padrão, então cada verificação definitiva faz I/O; por isso o tempo é dominado pelo banco e pela leitura das 500.000 linhas, não pelo número de hashes.
 
 **Qualidade das classificações.** As consultas dispensadas subiram de 237.371 para 249.765, e as verificações definitivas caíram de 262.629 para 250.235. Isso mostra o efeito direto do FPR: com 5%, 12.629 desconhecidos foram encaminhados sem necessidade; com 0,1%, apenas 235. As taxas observadas foram 5,0516%, 1,0108% e 0,0940%, próximas das taxas teóricas com `k` arredondado (5,0269%, 1,0039% e 0,100002%). A diferença é compatível com a variabilidade amostral de 250.000 consultas desconhecidas.
 
@@ -382,8 +382,8 @@ k (hashes): 4
 p teorico: 0.050269
 IDs carregados: 2000000
 Memoria da estrutura (MB): 1.487
-Tempo de carga (s): 11.471
-Tempo de consultas (s): 8.332
+Tempo de carga (s): 25.514
+Tempo de consultas (s): 19.206
 Consultas processadas: 500000
 Consultas dispensadas: 237371
 Verificacoes definitivas: 262629
@@ -408,8 +408,8 @@ k (hashes): 7
 p teorico: 0.010039
 IDs carregados: 2000000
 Memoria da estrutura (MB): 2.285
-Tempo de carga (s): 13.843
-Tempo de consultas (s): 6.529
+Tempo de carga (s): 31.879
+Tempo de consultas (s): 18.336
 Consultas processadas: 500000
 Consultas dispensadas: 247473
 Verificacoes definitivas: 252527
@@ -434,8 +434,8 @@ k (hashes): 10
 p teorico: 0.001
 IDs carregados: 2000000
 Memoria da estrutura (MB): 3.428
-Tempo de carga (s): 15.213
-Tempo de consultas (s): 8.58
+Tempo de carga (s): 33.378
+Tempo de consultas (s): 18.719
 Consultas processadas: 500000
 Consultas dispensadas: 249765
 Verificacoes definitivas: 250235

@@ -49,8 +49,8 @@ bash scripts/rodar.sh
 | Métrica | 5% | 1% | 0,1% |
 |---|---:|---:|---:|
 | Memória da estrutura | 1,487 MB | 2,285 MB | 3,428 MB |
-| Tempo de carga | 11,471 s | 13,843 s | 15,213 s |
-| Tempo de consultas | 8,332 s | 6,529 s | 8,580 s |
+| Tempo de carga | 25,514 s | 31,879 s | 33,378 s |
+| Tempo de consultas | 19,206 s | 18,336 s | 18,719 s |
 | Consultas dispensadas | 237.371 | 247.473 | 249.765 |
 | Verificações definitivas | 262.629 | 252.527 | 250.235 |
 | Alarmes falsos | 12.629 | 2.527 | 235 |
@@ -90,3 +90,4 @@ Relatório: [`q2/docs/relatorio_q2.pdf`](q2/docs/relatorio_q2.pdf)
 - Os dados de entrada são gerados pelos scripts (`gerar_dados.py` e `gerar_redes.py`) e não são versionados.
 - A Q1 usa Bloom filter + SQLite; a Q2 usa Kruskal + DSU com path compression e union by size.
 - Os tempos foram medidos no filesystem nativo do WSL2 (ext4); rodar em `/mnt/c` aumenta o tempo de I/O, mas não altera os resultados.
+- A Q1 usa SQLite com índice `TEXT PRIMARY KEY`; a Q2 não usa SQLite.
