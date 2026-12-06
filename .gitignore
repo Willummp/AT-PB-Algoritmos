@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 q1/dados/
 q1/build/
+q2/dados/
+q2/build/
+q2/historico.txt

@@ -1,0 +1,12 @@
+=== BENCHMARK Q2 ===
+Arquivo: dados/rede_A.txt
+Municipios: 100
+Conexoes disponiveis: 500
+Tempo total (s): 0.002398
+Memoria pico (MB): 0.181
+Conexoes selecionadas: 99
+Custo final: 10003
+Conexoes descartadas: 401
+Custo de todas: 242723
+Situacao: CONECTADA
+Grupos restantes: 1

@@ -1,0 +1,5 @@
+=== BENCHMARK DSU ===
+Nos: 10000
+Sem otimizacao (s): 1.36039
+Com path compression + union by size (s): 0.010873
+Ganho (x): 125.11

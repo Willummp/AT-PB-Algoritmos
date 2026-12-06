@@ -1,0 +1,10 @@
+test_consulta_de_conectividade (test_q2.TestKruskal.test_consulta_de_conectividade) ... ok
+test_custos_iguais (test_q2.TestKruskal.test_custos_iguais) ... ok
+test_duplicadas_e_laco (test_q2.TestKruskal.test_duplicadas_e_laco) ... ok
+test_exemplo_do_enunciado (test_q2.TestKruskal.test_exemplo_do_enunciado) ... ok
+test_rede_desconectada (test_q2.TestKruskal.test_rede_desconectada) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
