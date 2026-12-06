@@ -63,13 +63,13 @@ hr { border: none; border-top: 1px solid #d0d7de; margin: 14px 0; }
   echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatorio Q1 - Lucas Ferreira</title>'
   echo "$CSS"
   echo '</head><body>'
-  wsl.exe -e bash -lc "pandoc -f gfm -t html -- '$WSLBASE/relatorio_q1.md'" | tr -d '\r'
+  wsl.exe -e bash -lc "pandoc -f gfm -t html -- '$WSLBASE/docs/relatorio_q1.md'" | tr -d '\r'
   echo '</body></html>'
 } > "$BUILD/relatorio_q1.html"
 
 "$CHROME" --headless=new --disable-gpu --no-pdf-header-footer --disable-extensions \
   --allow-file-access-from-files --virtual-time-budget=10000 \
-  --print-to-pdf="$(cygpath -w "$BASE/relatorio_q1.pdf")" \
+  --print-to-pdf="$(cygpath -w "$BASE/docs/relatorio_q1.pdf")" \
   "file:///$(cygpath -m "$BUILD/relatorio_q1.html")" >/dev/null 2>&1
 
-ls -l "$BASE/relatorio_q1.pdf"
+ls -l "$BASE/docs/relatorio_q1.pdf"

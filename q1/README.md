@@ -2,17 +2,28 @@
 
 Camada de verificação preliminar com **Bloom filter** e verificação definitiva em **SQLite**.
 
-## Arquivos
+## Estrutura
 
-| Arquivo | Função |
-|---|---|
-| `bloom.py` | Bloom filter: cálculo de `m` e `k`, inserção e consulta |
-| `q1.py` | carrega o histórico, processa as consultas e gera as métricas |
-| `gerar_dados.py` | gera `historico.txt`, `consultas.txt` e `gabarito.txt` |
-| `config_5.txt` | execução com FPR desejado de 5% |
-| `config_1.txt` | execução com FPR desejado de 1% |
-| `config_01.txt` | execução com FPR desejado de 0,1% |
-| `rodar.sh` | gera os dados e executa as três configurações |
+```text
+q1/
+├── src/
+│   ├── bloom.py          Bloom filter: cálculo de m e k, inserção e consulta
+│   ├── q1.py             carga do histórico, consultas e métricas
+│   └── gerar_dados.py    gera historico.txt, consultas.txt e gabarito.txt
+├── scripts/
+│   ├── rodar.sh          gera os dados e executa as três configurações
+│   └── build_pdf.sh      gera docs/relatorio_q1.pdf
+├── docs/
+│   ├── relatorio_q1.md   fonte do relatório
+│   └── relatorio_q1.pdf  relatório técnico
+├── evidencias/           resumos reais das três execuções
+├── config_5.txt          execução com FPR desejado de 5%
+├── config_1.txt          execução com FPR desejado de 1%
+├── config_01.txt         execução com FPR desejado de 0,1%
+└── README.md
+```
+
+Os três `config_*.txt` ficam na raiz de `q1/` de propósito: são os arquivos passados na linha de comando e os nomes aparecem nas evidências.
 
 ## Requisitos
 
@@ -22,13 +33,21 @@ Camada de verificação preliminar com **Bloom filter** e verificação definiti
 ## Como executar
 
 ```bash
-python3 gerar_dados.py
-python3 q1.py config_5.txt
-python3 q1.py config_1.txt
-python3 q1.py config_01.txt
+cd q1
+python3 src/gerar_dados.py
+python3 src/q1.py config_5.txt
+python3 src/q1.py config_1.txt
+python3 src/q1.py config_01.txt
 ```
 
-O programa deve ser executado de dentro da pasta `q1/`, porque os caminhos do arquivo de configuração são relativos.
+Ou tudo de uma vez:
+
+```bash
+cd q1
+bash scripts/rodar.sh
+```
+
+O programa deve ser executado de dentro da pasta `q1/`, porque os caminhos dos arquivos de configuração e de dados são relativos.
 
 ## Formato da configuração
 
@@ -59,6 +78,14 @@ A geração é determinística (`random.seed(42)`), então os mesmos arquivos po
 - `dados/saida_5.txt`, `dados/saida_1.txt`, `dados/saida_01.txt`: classificação de cada consulta.
 - `dados/resumo_5.txt`, `dados/resumo_1.txt`, `dados/resumo_01.txt`: métricas impressas pelo programa.
 - `dados/historico_5.db`, `dados/historico_1.db`, `dados/historico_01.db`: bases SQLite da verificação definitiva.
+
+## Relatório
+
+O relatório técnico está em `docs/relatorio_q1.pdf`. Para gerá-lo novamente:
+
+```bash
+bash scripts/build_pdf.sh
+```
 
 ## O que o programa mede
 

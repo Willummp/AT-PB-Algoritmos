@@ -15,14 +15,21 @@
 
 ```text
 q1/
-  bloom.py            Bloom filter implementado do zero
-  q1.py               programa principal (carga, consultas, métricas)
-  gerar_dados.py      gera historico.txt, consultas.txt e gabarito.txt
-  config_5.txt        configuração com FPR desejado de 5%
-  config_1.txt        configuração com FPR desejado de 1%
-  config_01.txt       configuração com FPR desejado de 0,1%
-  rodar.sh            gera os dados e roda as três configurações
-  relatorio_q1.pdf    relatório técnico da Q1
+  src/
+    bloom.py            Bloom filter implementado do zero
+    q1.py               programa principal (carga, consultas, métricas)
+    gerar_dados.py      gera historico.txt, consultas.txt e gabarito.txt
+  scripts/
+    rodar.sh            gera os dados e roda as três configurações
+    build_pdf.sh        gera o relatório em PDF
+  docs/
+    relatorio_q1.md     fonte do relatório
+    relatorio_q1.pdf    relatório técnico da Q1
+  evidencias/           resumos reais das execuções
+  config_5.txt          configuração com FPR desejado de 5%
+  config_1.txt          configuração com FPR desejado de 1%
+  config_01.txt         configuração com FPR desejado de 0,1%
+  README.md
 ```
 
 ## Q1 — execução rápida
@@ -31,17 +38,17 @@ Requisito: Python 3.10 ou superior. Só biblioteca padrão, sem `pip install`.
 
 ```bash
 cd q1
-python3 gerar_dados.py
-python3 q1.py config_5.txt
-python3 q1.py config_1.txt
-python3 q1.py config_01.txt
+python3 src/gerar_dados.py
+python3 src/q1.py config_5.txt
+python3 src/q1.py config_1.txt
+python3 src/q1.py config_01.txt
 ```
 
 Ou tudo de uma vez:
 
 ```bash
 cd q1
-bash rodar.sh
+bash scripts/rodar.sh
 ```
 
 Os dados gerados ficam em `q1/dados/` e não são versionados. Os scripts de geração são a fonte reproduzível dos conjuntos de teste, como pede o enunciado.
@@ -63,7 +70,7 @@ Tabela preenchida após a execução real das três configurações:
 
 ## Relatório
 
-O relatório técnico completo está em [`q1/relatorio_q1.pdf`](q1/relatorio_q1.pdf).
+O relatório técnico completo está em [`q1/docs/relatorio_q1.pdf`](q1/docs/relatorio_q1.pdf).
 
 ## Observação sobre a Q2
 

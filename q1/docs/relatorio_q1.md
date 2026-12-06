@@ -278,17 +278,17 @@ O Bloom filter é adequado quando:
 
 ```bash
 cd q1
-python3 gerar_dados.py
-python3 q1.py config_5.txt
-python3 q1.py config_1.txt
-python3 q1.py config_01.txt
+python3 src/gerar_dados.py
+python3 src/q1.py config_5.txt
+python3 src/q1.py config_1.txt
+python3 src/q1.py config_01.txt
 ```
 
 Ou:
 
 ```bash
 cd q1
-bash rodar.sh
+bash scripts/rodar.sh
 ```
 
 O programa imprime o resumo das métricas e grava a classificação de cada consulta em `dados/saida_*.txt`.
@@ -469,10 +469,10 @@ O primeiro bloco é uma consulta conhecida: o filtro respondeu `POSSIVELMENTE_CO
 ### C.5 Comandos executados
 
 ```text
-python3 gerar_dados.py
-python3 q1.py config_5.txt
-python3 q1.py config_1.txt
-python3 q1.py config_01.txt
+python3 src/gerar_dados.py
+python3 src/q1.py config_5.txt
+python3 src/q1.py config_1.txt
+python3 src/q1.py config_01.txt
 ```
 
 As saídas completas ficam em `dados/saida_5.txt`, `dados/saida_1.txt` e `dados/saida_01.txt`; os resumos usados neste relatório estão em `evidencias/`.
