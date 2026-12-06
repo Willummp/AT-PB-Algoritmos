@@ -30,6 +30,8 @@ def main():
     banco = sqlite3.connect(config["banco"])
     banco.execute("PRAGMA journal_mode=OFF")
     banco.execute("PRAGMA synchronous=OFF")
+    banco.execute("PRAGMA cache_size=-65536")
+    banco.execute("PRAGMA mmap_size=268435456")
     banco.execute("DROP TABLE IF EXISTS historico")
     banco.execute("CREATE TABLE historico (id TEXT PRIMARY KEY)")
 
@@ -59,7 +61,7 @@ def main():
 
     with open(config["consultas"], "r", encoding="utf-8") as consultas, \
          open(config["gabarito"], "r", encoding="utf-8") as gabarito, \
-         open(config["saida"], "w", encoding="utf-8") as saida:
+         open(config["saida"], "w", encoding="utf-8", buffering=1024 * 1024) as saida:
         for linha, linha_gabarito in zip(consultas, gabarito):
             item = linha.strip()
             if not item:
@@ -97,9 +99,7 @@ def main():
                     else:
                         erros_definitivos += 1
 
-            saida.write(item + "\n")
-            saida.write("Classificação: " + classificacao + "\n")
-            saida.write("Verificação definitiva: " + verificacao + "\n\n")
+            saida.write(f"{item}\nClassificação: {classificacao}\nVerificação definitiva: {verificacao}\n\n")
 
     fim_consultas = time.perf_counter()
     banco.close()

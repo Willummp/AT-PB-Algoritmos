@@ -52,14 +52,14 @@ Tabela preenchida após a execução real das três configurações:
 
 | Métrica | 5% | 1% | 0,1% |
 |---|---:|---:|---:|
-| Memória da estrutura | a preencher | a preencher | a preencher |
-| Tempo de carga | a preencher | a preencher | a preencher |
-| Tempo de consultas | a preencher | a preencher | a preencher |
-| Consultas dispensadas | a preencher | a preencher | a preencher |
-| Verificações definitivas | a preencher | a preencher | a preencher |
-| Alarmes falsos | a preencher | a preencher | a preencher |
-| Taxa observada de FPR | a preencher | a preencher | a preencher |
-| Falsos negativos | a preencher | a preencher | a preencher |
+| Memória da estrutura | 1,487 MB | 2,285 MB | 3,428 MB |
+| Tempo de carga | 11,471 s | 13,843 s | 15,213 s |
+| Tempo de consultas | 8,332 s | 6,529 s | 8,580 s |
+| Consultas dispensadas | 237.371 | 247.473 | 249.765 |
+| Verificações definitivas | 262.629 | 252.527 | 250.235 |
+| Alarmes falsos | 12.629 | 2.527 | 235 |
+| Taxa observada de FPR | 5,0516% | 1,0108% | 0,0940% |
+| Falsos negativos | 0 | 0 | 0 |
 
 ## Relatório
 

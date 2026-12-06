@@ -1,0 +1,21 @@
+=== QUESTAO 1 - BLOOM FILTER ===
+Configuracao: config_1.txt
+n esperado: 2000000
+p desejado: 0.01
+m (bits): 19170116
+k (hashes): 7
+p teorico: 0.010039
+IDs carregados: 2000000
+Memoria da estrutura (MB): 2.285
+Tempo de carga (s): 13.843
+Tempo de consultas (s): 6.529
+Consultas processadas: 500000
+Consultas dispensadas: 247473
+Verificacoes definitivas: 252527
+Alarmes falsos: 2527
+Consultas conhecidas: 250000
+Consultas desconhecidas: 250000
+Falsos negativos: 0
+Erros definitivos: 0
+Taxa observada de FPR: 0.010108
+Taxa observada de FPR (%): 1.0108

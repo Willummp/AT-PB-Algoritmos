@@ -2,8 +2,8 @@
 
 ## Operação Sentinela: camada de verificação preliminar com Bloom filter
 
-**Aluno:** Lucas Ferreira
-**Disciplina:** Projeto de Bloco — Algoritmos e Estruturas de Dados
+**Aluno:** Lucas Ferreira  
+**Disciplina:** Projeto de Bloco — Algoritmos e Estruturas de Dados  
 **Data:** Dezembro de 2026
 
 ---
@@ -30,24 +30,18 @@ A solução tem duas estruturas:
 1. **Bloom filter** em memória, com uma representação compacta dos 2.000.000 de identificadores. É a camada preliminar.
 2. **SQLite** em disco, com a tabela `historico` indexada pelo identificador. É a verificação definitiva.
 
-O fluxo é:
-
 ```text
 consulta
    |
    v
 Bloom filter
    |
-   +-- algum bit apagado --> DEFINITIVAMENTE_DESCONHECIDO
-   |                          (nao consulta o SQLite)
+   +-- algum bit 0 --> DEFINITIVAMENTE_DESCONHECIDO (sem SQLite)
    |
-   +-- todos os bits acesos --> POSSIVELMENTE_CONHECIDO
-                                |
-                                v
-                           SQLite (historico)
-                                |
-                                +-- achou --> ENCONTRADO
-                                +-- nao achou --> NAO_ENCONTRADO (alarme falso)
+   +-- todos os bits 1 --> POSSIVELMENTE_CONHECIDO --> SQLite
+                                                       |
+                                                       +-- achou --> ENCONTRADO
+                                                       +-- nao achou --> NAO_ENCONTRADO
 ```
 
 ### 2.2 O Bloom filter
@@ -210,11 +204,42 @@ A memória da estrutura é medida com `sys.getsizeof(filtro.bits)`, que contabil
 
 ### 5.2 Tabela comparativa
 
-<!-- RESULTADOS_TABELA -->
+| Métrica | 5% | 1% | 0,1% |
+|---|---:|---:|---:|
+| Memória da estrutura | 1,487 MB | 2,285 MB | 3,428 MB |
+| Tempo de carga | 11,471 s | 13,843 s | 15,213 s |
+| Tempo de consultas | 8,332 s | 6,529 s | 8,580 s |
+| Consultas dispensadas | 237.371 | 247.473 | 249.765 |
+| Verificações definitivas | 262.629 | 252.527 | 250.235 |
+| Alarmes falsos | 12.629 | 2.527 | 235 |
+| Taxa observada de FPR | 5,0516% | 1,0108% | 0,0940% |
+| Falsos negativos | 0 | 0 | 0 |
 
 ### 5.3 Análise
 
-<!-- RESULTADOS_ANALISE -->
+O ambiente de execução foi:
+
+| Item | Valor |
+|---|---|
+| Sistema | WSL2 — Ubuntu (kernel 6.18.33.1) |
+| Python | 3.14.4 |
+| CPU | AMD Ryzen 5 7430U, 12 vCPUs |
+| Memória | 7,5 GB |
+| Filesystem dos dados | ext4 nativo do WSL2 |
+
+Os tempos foram medidos com os dados, o banco e a saída no filesystem nativo do WSL2 (ext4). A pasta do projeto no Windows fica em `/mnt/c`, que adiciona uma camada de tradução de I/O; por isso os tempos absolutos podem ser maiores se o programa for executado diretamente nela. A classificação e as contagens não mudam.
+
+**Memória.** O crescimento acompanha o previsto: 1,487 MB com 5%, 2,285 MB com 1% e 3,428 MB com 0,1%. A configuração de 0,1% usa cerca de 2,3 vezes mais memória que a de 5%, porque precisa de 14,38 bits por identificador em vez de 6,24. Mesmo assim, são apenas 3,428 MB para 2.000.000 de identificadores — muito menos que um `set` com todas as strings.
+
+**Carga.** O tempo de carga cresceu de 11,471 s para 15,213 s. A diferença vem do maior número de bits e de hashes por identificador (k passou de 4 para 10). A inserção no SQLite é a mesma nas três configurações e representa boa parte do tempo, o que explica por que o crescimento não é proporcional ao número de hashes.
+
+**Consultas.** Os tempos foram 8,332 s, 6,529 s e 8,580 s. A configuração de 1% foi a mais rápida porque faz menos verificações definitivas que a de 5% (252.527 contra 262.629) e usa menos hashes que a de 0,1% (7 contra 10). A de 0,1% faz apenas 250.235 verificações definitivas, mas cada consulta percorre 10 posições; o custo extra do filtro compensa parte da economia no SQLite. As diferenças são pequenas e mostram que, nessa escala, o tempo é dominado pela leitura das 500.000 linhas, pela escrita da saída e pelas verificações definitivas, não pelo número de hashes.
+
+**Qualidade das classificações.** As consultas dispensadas subiram de 237.371 para 249.765, e as verificações definitivas caíram de 262.629 para 250.235. Isso mostra o efeito direto do FPR: com 5%, 12.629 desconhecidos foram encaminhados sem necessidade; com 0,1%, apenas 235. As taxas observadas foram 5,0516%, 1,0108% e 0,0940%, próximas das taxas teóricas com `k` arredondado (5,0269%, 1,0039% e 0,100002%). A diferença é compatível com a variabilidade amostral de 250.000 consultas desconhecidas.
+
+**Falsos negativos.** Em todas as configurações, os falsos negativos foram **0**. Nenhum identificador do histórico foi classificado como `DEFINITIVAMENTE_DESCONHECIDO`, o que confirma a garantia do Bloom filter. Os erros definitivos também foram 0: toda consulta conhecida que chegou ao SQLite foi encontrada, e nenhuma consulta desconhecida foi encontrada por engano.
+
+**Leitura geral.** O experimento confirma o trade-off esperado: menos falsos positivos custam mais memória e mais hashes, mas reduzem a carga na base definitiva. Para a Sentinela, a configuração de 1% parece o melhor equilíbrio: usa 2,285 MB, dispensa 247.473 consultas (49,5% do total) e deixa apenas 2.527 alarmes falsos. A de 0,1% reduz os alarmes para 235, mas usa 50% mais memória e um hash a mais por consulta; a de 5% economiza memória, mas manda 12.629 desconhecidos para a base sem necessidade.
 
 ## 6. Discussão técnica
 
@@ -269,15 +294,183 @@ O programa imprime o resumo das métricas e grava a classificação de cada cons
 ## Apêndice A — Código do Bloom filter
 
 ```python
-<!-- CODIGO_BLOOM -->
+import hashlib
+import math
+
+
+class BloomFilter:
+    def __init__(self, n, p):
+        # Calcula a quantidade de bits (m) e de hashes (k)
+        self.m = max(1, int(-n * math.log(p) / (math.log(2) ** 2)))
+        self.k = max(1, int(round((self.m / n) * math.log(2))))
+        self.bits = bytearray((self.m + 7) // 8)
+        # Taxa teorica usando o k arredondado
+        self.p_teorico = (1 - math.exp(-self.k * n / self.m)) ** self.k
+
+    def posicoes(self, item):
+        # Um unico SHA-256 gera duas metades; o double hashing gera k posicoes
+        resumo = hashlib.sha256(item.encode("utf-8")).digest()
+        h1 = int.from_bytes(resumo[:8], "little")
+        h2 = int.from_bytes(resumo[8:16], "little") | 1
+        for i in range(self.k):
+            yield (h1 + i * h2) % self.m
+
+    def adicionar(self, item):
+        # Acende os k bits correspondentes ao item
+        for pos in self.posicoes(item):
+            self.bits[pos // 8] |= 1 << (pos % 8)
+
+    def pode_existir(self, item):
+        # Se qualquer bit estiver apagado, o item com certeza nao foi inserido
+        for pos in self.posicoes(item):
+            if not (self.bits[pos // 8] & (1 << (pos % 8))):
+                return False
+        return True
 ```
 
 ## Apêndice B — Trechos do programa principal
 
 ```python
-<!-- CODIGO_Q1 -->
+# Le o historico linha por linha e alimenta o filtro e o banco
+inicio_carga = time.perf_counter()
+total_historico = 0
+with open(config["historico"], "r", encoding="utf-8") as arquivo:
+    with banco:
+        for linha in arquivo:
+            item = linha.strip()
+            if item:
+                filtro.adicionar(item)
+                banco.execute("INSERT INTO historico (id) VALUES (?)", (item,))
+                total_historico += 1
+fim_carga = time.perf_counter()
+
+# ...
+
+if not filtro.pode_existir(item):
+    # O filtro garante que o item nao esta no historico
+    classificacao = "DEFINITIVAMENTE_DESCONHECIDO"
+    verificacao = "DISPENSADA"
+    dispensadas += 1
+else:
+    # Pode ser um ID do historico ou um alarme falso
+    classificacao = "POSSIVELMENTE_CONHECIDO"
+    definitivas += 1
+    achou = banco.execute(
+        "SELECT 1 FROM historico WHERE id = ? LIMIT 1", (item,)
+    ).fetchone()
+    if achou:
+        verificacao = "ENCONTRADO"
+    else:
+        verificacao = "NÃO_ENCONTRADO"
+        if not eh_conhecida:
+            alarmes_falsos += 1
 ```
 
 ## Apêndice C — Evidências de execução
 
-<!-- EVIDENCIAS -->
+### C.1 Resumo da configuração de 5%
+
+```text
+=== QUESTAO 1 - BLOOM FILTER ===
+Configuracao: config_5.txt
+n esperado: 2000000
+p desejado: 0.05
+m (bits): 12470448
+k (hashes): 4
+p teorico: 0.050269
+IDs carregados: 2000000
+Memoria da estrutura (MB): 1.487
+Tempo de carga (s): 11.471
+Tempo de consultas (s): 8.332
+Consultas processadas: 500000
+Consultas dispensadas: 237371
+Verificacoes definitivas: 262629
+Alarmes falsos: 12629
+Consultas conhecidas: 250000
+Consultas desconhecidas: 250000
+Falsos negativos: 0
+Erros definitivos: 0
+Taxa observada de FPR: 0.050516
+Taxa observada de FPR (%): 5.0516
+```
+
+### C.2 Resumo da configuração de 1%
+
+```text
+=== QUESTAO 1 - BLOOM FILTER ===
+Configuracao: config_1.txt
+n esperado: 2000000
+p desejado: 0.01
+m (bits): 19170116
+k (hashes): 7
+p teorico: 0.010039
+IDs carregados: 2000000
+Memoria da estrutura (MB): 2.285
+Tempo de carga (s): 13.843
+Tempo de consultas (s): 6.529
+Consultas processadas: 500000
+Consultas dispensadas: 247473
+Verificacoes definitivas: 252527
+Alarmes falsos: 2527
+Consultas conhecidas: 250000
+Consultas desconhecidas: 250000
+Falsos negativos: 0
+Erros definitivos: 0
+Taxa observada de FPR: 0.010108
+Taxa observada de FPR (%): 1.0108
+```
+
+### C.3 Resumo da configuração de 0,1%
+
+```text
+=== QUESTAO 1 - BLOOM FILTER ===
+Configuracao: config_01.txt
+n esperado: 2000000
+p desejado: 0.001
+m (bits): 28755175
+k (hashes): 10
+p teorico: 0.001
+IDs carregados: 2000000
+Memoria da estrutura (MB): 3.428
+Tempo de carga (s): 15.213
+Tempo de consultas (s): 8.58
+Consultas processadas: 500000
+Consultas dispensadas: 249765
+Verificacoes definitivas: 250235
+Alarmes falsos: 235
+Consultas conhecidas: 250000
+Consultas desconhecidas: 250000
+Falsos negativos: 0
+Erros definitivos: 0
+Taxa observada de FPR: 0.00094
+Taxa observada de FPR (%): 0.094
+```
+
+### C.4 Amostra da saída de 5%
+
+```text
+USR-0014762F
+Classificação: POSSIVELMENTE_CONHECIDO
+Verificação definitiva: ENCONTRADO
+
+USR-002DC6C0
+Classificação: DEFINITIVAMENTE_DESCONHECIDO
+Verificação definitiva: DISPENSADA
+
+USR-002DC6D7
+Classificação: POSSIVELMENTE_CONHECIDO
+Verificação definitiva: NÃO_ENCONTRADO
+```
+
+O primeiro bloco é uma consulta conhecida: o filtro respondeu `POSSIVELMENTE_CONHECIDO` e o SQLite confirmou `ENCONTRADO`. O segundo é um desconhecido que o filtro descartou com segurança. O terceiro é um **alarme falso**: o filtro respondeu `POSSIVELMENTE_CONHECIDO`, mas o SQLite não encontrou o identificador. É exatamente o comportamento permitido pelo enunciado.
+
+### C.5 Comandos executados
+
+```text
+python3 gerar_dados.py
+python3 q1.py config_5.txt
+python3 q1.py config_1.txt
+python3 q1.py config_01.txt
+```
+
+As saídas completas ficam em `dados/saida_5.txt`, `dados/saida_1.txt` e `dados/saida_01.txt`; os resumos usados neste relatório estão em `evidencias/`.

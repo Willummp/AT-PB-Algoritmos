@@ -1,0 +1,12 @@
+USR-0014762F
+Classificação: POSSIVELMENTE_CONHECIDO
+Verificação definitiva: ENCONTRADO
+
+USR-002DC6C0
+Classificação: DEFINITIVAMENTE_DESCONHECIDO
+Verificação definitiva: DISPENSADA
+
+USR-002DC6D7
+Classificação: POSSIVELMENTE_CONHECIDO
+Verificação definitiva: NÃO_ENCONTRADO
+
