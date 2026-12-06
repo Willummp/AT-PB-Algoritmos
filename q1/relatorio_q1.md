@@ -95,6 +95,8 @@ achou = banco.execute(
 
 Se o identificador existe, o resultado é `ENCONTRADO`. Se não existe, é `NÃO_ENCONTRADO` e o caso é contado como **alarme falso**.
 
+Para reduzir o custo de I/O, a conexão usa `PRAGMA journal_mode=OFF`, `synchronous=OFF`, `cache_size=-65536` (64 MB) e `mmap_size=268435456` (256 MB). Esses ajustes não alteram o resultado das consultas; apenas evitam gravações de journal e mantêm páginas do índice em memória.
+
 ### 2.5 Streaming e uso de memória
 
 O histórico e as consultas são lidos **linha por linha**, com `for linha in arquivo`. O programa não carrega os 2.000.000 de identificadores em um `set` ou `dict`, nem mantém a lista completa em memória. A única estrutura grande em memória é o vetor de bits do filtro.
