@@ -65,6 +65,73 @@ saida=dados/saida_5.txt
 - `p`: taxa máxima desejada de falsos positivos.
 - `gabarito`: arquivo com `1` para consulta conhecida e `0` para desconhecida. Serve apenas para medir a taxa observada; não é usado para classificar.
 
+## Recebendo arquivos .txt do professor
+
+A Q1 **não recebe um único `rede.txt`**. Ela recebe um arquivo de configuração (`config_*.txt`) que aponta para três entradas:
+
+- `historico`: um ID por linha;
+- `consultas`: um ID por linha;
+- `gabarito`: `1` ou `0` por linha, na mesma ordem das consultas.
+
+### Se o professor mandar um `historico.txt`
+
+Crie um config novo apontando para o arquivo:
+
+```text
+n=2000000
+p=0.01
+historico=/caminho/historico_professor.txt
+consultas=dados/consultas.txt
+gabarito=dados/gabarito.txt
+banco=dados/historico_professor.db
+saida=dados/saida_professor.txt
+```
+
+Rode:
+
+```bash
+python3 src/q1.py config_professor.txt
+```
+
+Os caminhos no config podem ser relativos à pasta `q1` ou absolutos. No WSL, use `/mnt/c/...` para arquivos que estão no Windows.
+
+O `n` precisa ser o número real de IDs do histórico. Se você subestimar, o filtro fica pequeno e a taxa de falsos positivos sobe; se superestimar, gasta mais memória do que o necessário.
+
+### Se o professor mandar um `consultas.txt`
+
+O código atual exige o `gabarito` para calcular FPR e falsos negativos. Se o professor mandar só as consultas, o programa vai falhar ao abrir o gabarito. Nesse caso, é preciso adaptar o `q1.py` para um modo **sem gabarito**, que apenas classifica as consultas e não calcula as métricas de acerto. O gabarito não é usado para classificar; ele só serve para medir.
+
+### Se o professor mandar um único .txt de 500 MB
+
+Provavelmente é um histórico grande. A Q1 lê o histórico **linha por linha**, então a memória do programa não cresce com o tamanho do arquivo; o Bloom filter é dimensionado por `n` e `p`. Mas existem três cuidados:
+
+1. **Ajuste o `n`** para o número real de IDs. Se o arquivo tem 25 milhões de IDs, use `n=25000000`; o filtro vai ocupar mais memória e o SQLite vai crescer.
+2. **O SQLite insere um ID por vez.** No relatório, 2.000.000 de IDs levaram cerca de 25 a 33 segundos de carga. Com 25 milhões, espere vários minutos e um arquivo `.db` de centenas de MB a alguns GB.
+3. **A saída de consultas pode ficar enorme.** Cada consulta gera três linhas no arquivo de saída; um arquivo de consultas de 500 MB produziria vários GB de saída.
+
+Se o arquivo for só um lote de consultas, o gargalo passa a ser a saída em disco, não o Bloom filter. Para testar a classificação em volume, use um `saida` em disco com espaço suficiente e acompanhe o crescimento com `ls -lh` ou `df -h`.
+
+### Formato esperado
+
+```text
+# historico.txt
+USR-00000000
+USR-00000001
+...
+
+# consultas.txt
+USR-00000000
+USR-00300000
+...
+
+# gabarito.txt
+1
+0
+...
+```
+
+Se o arquivo do professor tiver outro formato (CSV, cabeçalho, IDs com outro prefixo), mande as primeiras linhas que eu adapto a leitura.
+
 ## Dados gerados
 
 - `historico.txt`: 2.000.000 de IDs únicos no formato `USR-XXXXXXXX`.

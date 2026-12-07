@@ -91,3 +91,4 @@ Relatório: [`q2/docs/relatorio_q2.pdf`](q2/docs/relatorio_q2.pdf)
 - A Q1 usa Bloom filter + SQLite; a Q2 usa Kruskal + DSU com path compression e union by size.
 - Os tempos foram medidos no filesystem nativo do WSL2 (ext4); rodar em `/mnt/c` aumenta o tempo de I/O, mas não altera os resultados.
 - A Q1 usa SQLite com índice `TEXT PRIMARY KEY`; a Q2 não usa SQLite.
+- Para rodar arquivos `.txt` do professor, inclusive arquivos grandes, veja as seções específicas em [`q1/README.md`](q1/README.md) e [`q2/README.md`](q2/README.md).

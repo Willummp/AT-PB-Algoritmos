@@ -59,6 +59,110 @@ A B C
 - `M`: quantidade de conexões disponíveis.
 - `A B C`: conexão entre A e B com custo C.
 
+## Rodando um arquivo .txt do professor
+
+O `q2.py` aceita qualquer arquivo `.txt` no formato da Q2. O nome do arquivo não importa; o que importa é o conteúdo.
+
+### 1. Confira o formato antes de rodar
+
+```bash
+head -n 3 rede_professor.txt
+wc -l rede_professor.txt
+```
+
+A primeira linha deve ser `N M` e depois devem existir exatamente `M` linhas `A B C`:
+
+```text
+7 11
+1 2 8
+1 3 5
+2 3 9
+...
+```
+
+- `wc -l` deve ser `M + 1`.
+- Se houver linhas em branco, cabeçalho extra ou o arquivo estiver truncado, o programa falha na leitura.
+- Se o separador for vírgula, converta antes: `tr ',' ' ' < arquivo.csv > rede.txt`.
+
+### 2. Rode o programa
+
+```bash
+cd q2
+python3 src/q2.py /caminho/rede_professor.txt
+```
+
+No WSL, caminhos do Windows começam com `/mnt/c/...`:
+
+```bash
+python3 src/q2.py /mnt/c/Users/lucferreir/Downloads/rede_professor.txt
+```
+
+Para testar a conectividade entre dois municípios:
+
+```bash
+python3 src/q2.py rede_professor.txt 1 7
+```
+
+O programa imprime **todas** as conexões selecionadas e grava `historico.txt` na pasta em que foi executado. Para arquivos grandes, redirecione a saída:
+
+```bash
+python3 src/q2.py rede_professor.txt > saida.txt
+```
+
+### 3. Arquivos grandes (o caso de 500 MB)
+
+O `q2.py` atual carrega **todas as M arestas** na memória antes de ordenar:
+
+```python
+arestas = []
+for _ in range(m):
+    a, b, c = map(int, arquivo.readline().split())
+    arestas.append((c, a, b))
+```
+
+Em Python, cada aresta não ocupa só 12 bytes: a tupla e os três inteiros adicionam overhead. O próprio benchmark da Q2 mediu **46,489 MB para 250.000 arestas**, o que dá aproximadamente **186 bytes por aresta**.
+
+| M (conexões) | Memória aproximada |
+|---:|---:|
+| 250.000 | 46,5 MB (medido) |
+| 5.000.000 | ~0,9 GB |
+| 25.000.000 | ~4,6 GB |
+| 40.000.000 | ~7,4 GB |
+
+Um arquivo de 500 MB com linhas de ~20 bytes pode ter 20 a 30 milhões de arestas. Nesse caso, a lista de arestas sozinha passa de 4 GB, e o `sorted(arestas)` cria outra lista de ponteiros e usa memória temporária. Se o WSL não tiver RAM suficiente, o processo é morto pelo sistema operacional (`Killed`, código de saída 137) ou o Python lança `MemoryError`.
+
+Para medir o pico e capturar o erro:
+
+```bash
+/usr/bin/time -v python3 src/q2.py rede_professor.txt > saida.txt 2> erro.txt
+echo $?
+```
+
+- `0`: terminou normalmente.
+- `137` ou `Killed`: o sistema matou o processo por falta de memória.
+- `MemoryError` no `erro.txt`: o Python tentou alocar e não conseguiu; o traceback costuma apontar para `ler_rede` ou `sorted`.
+
+Isso **não é bug do DSU nem do Kruskal**. O DSU usa O(N); o gargalo é a lista de M arestas + ordenação em memória. A complexidade O(M log M) de tempo está correta; o problema é a constante de memória do Python.
+
+### 4. Se precisar processar o arquivo de 500 MB
+
+A solução é não carregar todas as arestas de uma vez. O caminho mais simples é ordenar em disco:
+
+```bash
+head -n 1 rede_professor.txt > cabecalho.txt
+tail -n +2 rede_professor.txt | tr -d '\r' | sort -S 512M -k3,3n -k1,1n -k2,2n > arestas_ordenadas.txt
+```
+
+O `sort` usa disco e memória limitada, mas precisa de espaço livre (o arquivo ordenado é outra cópia de ~500 MB, além dos temporários). Depois, seria necessário adaptar o programa para ler `arestas_ordenadas.txt` em streaming, aplicando `union` linha por linha e guardando apenas as arestas selecionadas. O `q2.py` atual não faz isso; ele espera o cabeçalho e todas as arestas de uma vez.
+
+Alternativas:
+
+- **SQLite com índice por custo:** carregar as arestas em uma tabela e ler em ordem, usando disco.
+- **Representação compacta:** usar `array('i')` ou outra estrutura de baixo overhead; ajuda, mas ainda é preciso ordenar.
+- **Mais RAM:** aumentar o limite do WSL em `.wslconfig` é um paliativo, não resolve o modelo de memória.
+
+Para a entrega atual, o mais provável é que o professor queira justamente a **explicação do limite**: o programa é O(M) em memória e foi validado para 250.000 arestas, não para dezenas de milhões.
+
 ## Como gerar os cenários
 
 ```bash
