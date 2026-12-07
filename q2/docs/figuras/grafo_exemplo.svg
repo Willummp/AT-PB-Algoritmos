@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="640" viewBox="0 0 1040 640">
+<rect width="100%" height="100%" fill="white"/>
+<text x="520.0" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="bold" fill="#0b3d63" text-anchor="middle">Exemplo do enunciado — 7 municípios e 11 conexões</text>
+<line x1="300" y1="520" x2="330" y2="180" stroke="#9aa4af" stroke-width="2.2" stroke-dasharray="7,5" stroke-linecap="round"/>
+<rect x="319.44194775038073" y="339.31840715444537" width="21" height="24" fill="white" opacity="0.93"/>
+<text x="329.94194775038073" y="356.31840715444537" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#9aa4af" text-anchor="middle">9</text>
+<line x1="560" y1="480" x2="590" y2="140" stroke="#9aa4af" stroke-width="2.2" stroke-dasharray="7,5" stroke-linecap="round"/>
+<rect x="574.9419477503807" y="299.31840715444537" width="30" height="24" fill="white" opacity="0.93"/>
+<text x="589.9419477503807" y="316.31840715444537" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#9aa4af" text-anchor="middle">10</text>
+<line x1="300" y1="520" x2="560" y2="480" stroke="#9aa4af" stroke-width="2.2" stroke-dasharray="7,5" stroke-linecap="round"/>
+<rect x="417.28085776380914" y="502.82557546475925" width="30" height="24" fill="white" opacity="0.93"/>
+<text x="432.28085776380914" y="519.8255754647593" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#9aa4af" text-anchor="middle">11</text>
+<line x1="330" y1="180" x2="770" y2="340" stroke="#9aa4af" stroke-width="2.2" stroke-dasharray="7,5" stroke-linecap="round"/>
+<rect x="529.8738540536995" y="262.09690135232654" width="30" height="24" fill="white" opacity="0.93"/>
+<text x="544.8738540536995" y="279.09690135232654" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#9aa4af" text-anchor="middle">12</text>
+<line x1="770" y1="340" x2="930" y2="250" stroke="#9aa4af" stroke-width="2.2" stroke-dasharray="7,5" stroke-linecap="round"/>
+<rect x="842.3539185944884" y="296.07363305686823" width="30" height="24" fill="white" opacity="0.93"/>
+<text x="857.3539185944884" y="313.07363305686823" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#9aa4af" text-anchor="middle">13</text>
+<line x1="590" y1="140" x2="930" y2="250" stroke="#1f6feb" stroke-width="5" stroke-linecap="round"/>
+<rect x="744.88269571878" y="197.27166777831616" width="21" height="24" fill="white" opacity="0.93"/>
+<text x="755.38269571878" y="214.27166777831616" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1f6feb" text-anchor="middle">3</text>
+<line x1="770" y1="340" x2="590" y2="140" stroke="#1f6feb" stroke-width="5" stroke-linecap="round"/>
+<rect x="680.6494121937075" y="217.96552902566324" width="21" height="24" fill="white" opacity="0.93"/>
+<text x="691.1494121937075" y="234.96552902566324" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1f6feb" text-anchor="middle">4</text>
+<line x1="110" y1="360" x2="330" y2="180" stroke="#1f6feb" stroke-width="5" stroke-linecap="round"/>
+<rect x="218.99856685385893" y="269.6093594880498" width="21" height="24" fill="white" opacity="0.93"/>
+<text x="229.49856685385893" y="286.6093594880498" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1f6feb" text-anchor="middle">5</text>
+<line x1="560" y1="480" x2="770" y2="340" stroke="#1f6feb" stroke-width="5" stroke-linecap="round"/>
+<rect x="662.8205029433784" y="410.4807544150677" width="21" height="24" fill="white" opacity="0.93"/>
+<text x="673.3205029433784" y="427.4807544150677" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1f6feb" text-anchor="middle">6</text>
+<line x1="330" y1="180" x2="560" y2="480" stroke="#1f6feb" stroke-width="5" stroke-linecap="round"/>
+<rect x="422.59590458062127" y="327.126473154857" width="21" height="24" fill="white" opacity="0.93"/>
+<text x="433.09590458062127" y="344.126473154857" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1f6feb" text-anchor="middle">7</text>
+<line x1="110" y1="360" x2="300" y2="520" stroke="#1f6feb" stroke-width="5" stroke-linecap="round"/>
+<rect x="184.8379638132583" y="439.4736679717558" width="21" height="24" fill="white" opacity="0.93"/>
+<text x="195.3379638132583" y="456.4736679717558" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1f6feb" text-anchor="middle">8</text>
+<circle cx="110" cy="360" r="30" fill="#eaf2fb" stroke="#0b3d63" stroke-width="2.5"/>
+<text x="110" y="367" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0b3d63" text-anchor="middle">1</text>
+<circle cx="300" cy="520" r="30" fill="#eaf2fb" stroke="#0b3d63" stroke-width="2.5"/>
+<text x="300" y="527" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0b3d63" text-anchor="middle">2</text>
+<circle cx="330" cy="180" r="30" fill="#eaf2fb" stroke="#0b3d63" stroke-width="2.5"/>
+<text x="330" y="187" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0b3d63" text-anchor="middle">3</text>
+<circle cx="560" cy="480" r="30" fill="#eaf2fb" stroke="#0b3d63" stroke-width="2.5"/>
+<text x="560" y="487" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0b3d63" text-anchor="middle">4</text>
+<circle cx="770" cy="340" r="30" fill="#eaf2fb" stroke="#0b3d63" stroke-width="2.5"/>
+<text x="770" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0b3d63" text-anchor="middle">5</text>
+<circle cx="590" cy="140" r="30" fill="#eaf2fb" stroke="#0b3d63" stroke-width="2.5"/>
+<text x="590" y="147" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0b3d63" text-anchor="middle">6</text>
+<circle cx="930" cy="250" r="30" fill="#eaf2fb" stroke="#0b3d63" stroke-width="2.5"/>
+<text x="930" y="257" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0b3d63" text-anchor="middle">7</text>
+<line x1="80" y1="600" x2="140" y2="600" stroke="#1f6feb" stroke-width="5" stroke-linecap="round"/>
+<text x="150" y="606" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#1f2328" text-anchor="start">MST (selecionada)</text>
+<line x1="330" y1="600" x2="390" y2="600" stroke="#9aa4af" stroke-width="2.2" stroke-dasharray="7,5" stroke-linecap="round"/>
+<text x="400" y="606" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="normal" fill="#1f2328" text-anchor="start">descartada (formaria ciclo)</text>
+</svg>

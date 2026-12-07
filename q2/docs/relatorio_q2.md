@@ -42,6 +42,11 @@ O algoritmo de Kruskal funciona assim:
 
 No exemplo do enunciado, as arestas selecionadas são `6-7` (3), `5-6` (4), `1-3` (5), `4-5` (6), `3-4` (7) e `1-2` (8), com custo total 33.
 
+<div class="figure">
+<img src="figuras/grafo_exemplo.png" alt="Grafo do exemplo com a MST destacada">
+</div>
+<div class="caption">Figura 1 — Exemplo do enunciado. Em azul, as 6 conexões da MST (custo total 33); em cinza tracejado, as 5 descartadas.</div>
+
 ### 3.2 Por que o algoritmo é guloso e mesmo assim ótimo
 
 A intuição de “pegar sempre a aresta mais barata que não forma ciclo” parece arriscada, mas é correta. A prova usa a **propriedade do corte**:
@@ -212,6 +217,11 @@ Grupo 2 : 6 7 8 9 10
 ```
 
 Isso mostra que o algoritmo não inventa conectividade: ele constrói a floresta mínima e reporta exatamente as componentes que ficaram separadas.
+
+<div class="figure">
+<img src="figuras/grafo_desconectado.png" alt="Rede desconectada com dois grupos isolados">
+</div>
+<div class="caption">Figura 2 — Rede desconectada: as conexões internas de 1–5 e 6–10 são selecionadas, mas não existe ligação entre os grupos.</div>
 
 ## 8. Limitações
 

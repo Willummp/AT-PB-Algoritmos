@@ -13,10 +13,12 @@ q2/
 │   └── bench_dsu.py      compara DSU sem e com otimizações
 ├── scripts/
 │   ├── rodar.sh          gera dados, roda exemplos, benchmarks e testes
-│   └── build_pdf.sh      gera docs/relatorio_q2.pdf
+│   ├── build_pdf.sh      gera docs/relatorio_q2.pdf
+│   └── gerar_figuras.py  gera os SVGs das figuras do relatório
 ├── docs/
 │   ├── relatorio_q2.md   fonte do relatório
-│   └── relatorio_q2.pdf  relatório técnico
+│   ├── relatorio_q2.pdf  relatório técnico
+│   └── figuras/          grafo do exemplo e rede desconectada
 ├── testes/
 │   └── test_q2.py        5 testes automatizados
 ├── exemplos/
@@ -116,6 +118,16 @@ Os testes cobrem:
 - DSU: `O(M α(N))` amortizado, com path compression + union by size.
 - Total: `O(M log M)`.
 - Espaço: `O(N + M)` para os vetores do DSU e a lista de arestas.
+
+## Figuras do relatório
+
+As figuras são geradas por `scripts/gerar_figuras.py` em SVG e convertidas para PNG (usado no PDF):
+
+```bash
+python3 scripts/gerar_figuras.py
+```
+
+Os arquivos finais ficam em `docs/figuras/` e são copiados automaticamente pelo `build_pdf.sh`.
 
 ## Relatório
 

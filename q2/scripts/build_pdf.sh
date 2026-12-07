@@ -7,6 +7,12 @@ BUILD="$BASE/build"
 CHROME="/cygdrive/c/Program Files/Google/Chrome/Application/chrome.exe"
 mkdir -p "$BUILD"
 
+# Copia as figuras para o HTML conseguir carregar os caminhos relativos
+if [ -d "$BASE/docs/figuras" ]; then
+  rm -rf "$BUILD/figuras"
+  cp -r "$BASE/docs/figuras" "$BUILD/figuras"
+fi
+
 # Converte o caminho do projeto para o formato do WSL (pandoc roda no WSL)
 WINBASE="$(cygpath -m "$BASE")"
 WSLBASE="$(wsl.exe wslpath -a "$WINBASE" | tr -d '\r')"
@@ -49,6 +55,10 @@ pre.text { background: #1b1b1b; color: #d6d6d6; border: 1px solid #3a3a3a;
            border-left: 4px solid #4ec9b0; }
 pre.text code { background: none; border: none; padding: 0; color: inherit;
                 font-family: inherit; font-size: 8.0pt; }
+
+.figure { text-align: center; margin: 10px 0 2px; page-break-inside: avoid; }
+.figure img { max-width: 100%; height: auto; border: 1px solid #d0d7de; border-radius: 4px; }
+.caption { text-align: center; font-size: 8.5pt; color: #57606a; font-style: italic; margin: 2px 0 12px; }
 
 table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9.2pt; page-break-inside: avoid; }
 tr { page-break-inside: avoid; }
