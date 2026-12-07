@@ -69,6 +69,12 @@ saida=dados/saida_5.txt
 
 A Q1 **não recebe um único `rede.txt`**. Ela recebe um arquivo de configuração (`config_*.txt`) que aponta para três entradas:
 
+### Onde colocar os arquivos
+
+- **Histórico/consultas grandes:** `q1/dados/professor/` (a pasta `dados/` é ignorada pelo Git).
+- **Config novo:** na raiz de `q1/`, por exemplo `config_professor.txt`.
+- Se não quiser copiar, use o caminho do Windows no WSL (`/mnt/c/...`) dentro do config.
+
 - `historico`: um ID por linha;
 - `consultas`: um ID por linha;
 - `gabarito`: `1` ou `0` por linha, na mesma ordem das consultas.

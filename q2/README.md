@@ -84,11 +84,24 @@ A primeira linha deve ser `N M` e depois devem existir exatamente `M` linhas `A 
 - Se houver linhas em branco, cabeçalho extra ou o arquivo estiver truncado, o programa falha na leitura.
 - Se o separador for vírgula, converta antes: `tr ',' ' ' < arquivo.csv > rede.txt`.
 
-### 2. Rode o programa
+### 2. Onde colocar o arquivo
+
+- **Exemplo pequeno:** `q2/exemplos/` (fica versionado no repositório).
+- **Arquivo grande do professor:** `q2/dados/professor/` (a pasta `dados/` é ignorada pelo Git, então você não corre o risco de commitar 500 MB sem querer).
+- Se não quiser copiar o arquivo, rode direto pelo caminho do Windows no WSL (`/mnt/c/...`).
+
+Para criar a pasta e mover o arquivo:
+
+```bash
+mkdir -p dados/professor
+mv ~/Downloads/rede_professor.txt dados/professor/
+```
+
+### 3. Rode o programa
 
 ```bash
 cd q2
-python3 src/q2.py /caminho/rede_professor.txt
+python3 src/q2.py dados/professor/rede_professor.txt
 ```
 
 No WSL, caminhos do Windows começam com `/mnt/c/...`:
@@ -109,7 +122,7 @@ O programa imprime **todas** as conexões selecionadas e grava `historico.txt` n
 python3 src/q2.py rede_professor.txt > saida.txt
 ```
 
-### 3. Arquivos grandes (o caso de 500 MB)
+### 4. Arquivos grandes (o caso de 500 MB)
 
 O `q2.py` atual carrega **todas as M arestas** na memória antes de ordenar:
 
@@ -144,7 +157,7 @@ echo $?
 
 Isso **não é bug do DSU nem do Kruskal**. O DSU usa O(N); o gargalo é a lista de M arestas + ordenação em memória. A complexidade O(M log M) de tempo está correta; o problema é a constante de memória do Python.
 
-### 4. Se precisar processar o arquivo de 500 MB
+### 5. Se precisar processar o arquivo de 500 MB
 
 A solução é não carregar todas as arestas de uma vez. O caminho mais simples é ordenar em disco:
 
