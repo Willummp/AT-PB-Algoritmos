@@ -1,0 +1,7 @@
+n=200000
+p=0.000001
+historico=dados/professor/q1_sentinela/grandes/grande_200k_100k/historico.txt
+consultas=dados/professor/q1_sentinela/grandes/grande_200k_100k/consultas.txt
+# gabarito=
+banco=dados/professor/minha_saida/grande_200k_100k_5.db
+saida=dados/professor/minha_saida/grande_200k_100k_5.txt

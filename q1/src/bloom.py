@@ -27,6 +27,8 @@ class BloomFilter:
     def pode_existir(self, item):
         # Se qualquer bit estiver apagado, o item com certeza nao foi inserido
         for pos in self.posicoes(item):
-            if not (self.bits[pos // 8] & (1 << (pos % 8))):
+            if self.bits[pos // 8] & (1 << (pos % 8)):
+                continue
+            else:
                 return False
         return True

@@ -1,6 +1,8 @@
+import os
 import sqlite3
 import sys
 import time
+from contextlib import nullcontext
 
 from bloom import BloomFilter
 
@@ -10,9 +12,12 @@ def ler_config(caminho):
     with open(caminho, "r", encoding="utf-8") as arquivo:
         for linha in arquivo:
             linha = linha.strip()
-            if linha and not linha.startswith("#"):
-                chave, valor = linha.split("=", 1)
-                config[chave.strip()] = valor.strip()
+            if linha:
+                if linha.startswith("#"):
+                    continue
+                else:
+                    chave, valor = linha.split("=", 1)
+                    config[chave.strip()] = valor.strip()
     return config
 
 
@@ -25,6 +30,12 @@ def main():
 
     # Cria o filtro com o tamanho calculado a partir de n e p
     filtro = BloomFilter(n, p)
+
+    # Garante os diretorios de saida antes de criar banco e arquivo de resultados
+    for caminho_saida in (config["banco"], config["saida"]):
+        pasta = os.path.dirname(caminho_saida)
+        if pasta:
+            os.makedirs(pasta, exist_ok=True)
 
     # Abre o SQLite e recria a tabela do historico
     banco = sqlite3.connect(config["banco"])
@@ -40,7 +51,7 @@ def main():
                 item = linha.strip()
                 if item:
                     filtro.adicionar(item)
-                    banco.execute("INSERT INTO historico (id) VALUES (?)", (item,))
+                    banco.execute("INSERT OR IGNORE INTO historico (id) VALUES (?)", (item,))
                     total_historico += 1
     fim_carga = time.perf_counter()
 
@@ -55,29 +66,30 @@ def main():
     falsos_negativos = 0
     erros_definitivos = 0
 
+    caminho_gabarito = config.get("gabarito", "").strip()
+    tem_gabarito = bool(caminho_gabarito)
+    gabarito_ctx = open(caminho_gabarito, "r", encoding="utf-8") if tem_gabarito else nullcontext(None)
+
     with open(config["consultas"], "r", encoding="utf-8") as consultas, \
-         open(config["gabarito"], "r", encoding="utf-8") as gabarito, \
+         gabarito_ctx as gabarito, \
          open(config["saida"], "w", encoding="utf-8", buffering=1024 * 1024) as saida:
-        for linha, linha_gabarito in zip(consultas, gabarito):
+        pares = zip(consultas, gabarito) if tem_gabarito else ((linha, None) for linha in consultas)
+        for linha, linha_gabarito in pares:
             item = linha.strip()
-            if not item:
+            if item == "":
                 continue
 
-            eh_conhecida = linha_gabarito.strip() == "1"
             total += 1
-            if eh_conhecida:
-                conhecidas += 1
-            else:
-                desconhecidas += 1
-
-            if not filtro.pode_existir(item):
-                # O filtro garante que o item nao esta no historico
-                classificacao = "DEFINITIVAMENTE_DESCONHECIDO"
-                verificacao = "DISPENSADA"
-                dispensadas += 1
+            if tem_gabarito:
+                eh_conhecida = linha_gabarito.strip() == "1"
                 if eh_conhecida:
-                    falsos_negativos += 1
+                    conhecidas += 1
+                else:
+                    desconhecidas += 1
             else:
+                eh_conhecida = None
+
+            if filtro.pode_existir(item):
                 # Pode ser um ID do historico ou um alarme falso
                 classificacao = "POSSIVELMENTE_CONHECIDO"
                 definitivas += 1
@@ -86,14 +98,33 @@ def main():
                 ).fetchone()
                 if achou:
                     verificacao = "ENCONTRADO"
-                    if not eh_conhecida:
-                        erros_definitivos += 1
+                    if tem_gabarito:
+                        if eh_conhecida:
+                            pass
+                        else:
+                            erros_definitivos += 1
+                    else:
+                        conhecidas += 1
                 else:
                     verificacao = "NÃO_ENCONTRADO"
-                    if not eh_conhecida:
-                        alarmes_falsos += 1
+                    if tem_gabarito:
+                        if eh_conhecida:
+                            erros_definitivos += 1
+                        else:
+                            alarmes_falsos += 1
                     else:
-                        erros_definitivos += 1
+                        alarmes_falsos += 1
+                        desconhecidas += 1
+            else:
+                # O filtro garante que o item nao esta no historico
+                classificacao = "DEFINITIVAMENTE_DESCONHECIDO"
+                verificacao = "DISPENSADA"
+                dispensadas += 1
+                if tem_gabarito:
+                    if eh_conhecida:
+                        falsos_negativos += 1
+                else:
+                    desconhecidas += 1
 
             saida.write(f"{item}\nClassificação: {classificacao}\nVerificação definitiva: {verificacao}\n\n")
 
@@ -121,8 +152,12 @@ def main():
     print("Alarmes falsos:", alarmes_falsos)
     print("Consultas conhecidas:", conhecidas)
     print("Consultas desconhecidas:", desconhecidas)
-    print("Falsos negativos:", falsos_negativos)
-    print("Erros definitivos:", erros_definitivos)
+    if tem_gabarito:
+        print("Falsos negativos:", falsos_negativos)
+        print("Erros definitivos:", erros_definitivos)
+    else:
+        print("Falsos negativos: N/A (sem gabarito)")
+        print("Erros definitivos: N/A (sem gabarito)")
     print("Taxa observada de FPR:", round(taxa, 6))
     print("Taxa observada de FPR (%):", round(taxa * 100, 4))
 
