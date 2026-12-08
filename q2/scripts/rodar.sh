@@ -15,6 +15,6 @@ python3 src/benchmark.py dados/rede_A.txt | tee evidencias/bench_A.txt
 python3 src/benchmark.py dados/rede_B.txt | tee evidencias/bench_B.txt
 python3 src/benchmark.py dados/rede_C.txt | tee evidencias/bench_C.txt
 
-python3 src/bench_dsu.py | tee evidencias/bench_dsu.txt
+python3 src/benchmark.py --union-find | tee evidencias/bench_union_find.txt
 
 python3 -m unittest discover -s tests -v 2>&1 | tee evidencias/testes.txt

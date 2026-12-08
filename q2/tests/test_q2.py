@@ -15,39 +15,39 @@ class TestKruskal(unittest.TestCase):
             (12, 3, 5), (6, 4, 5), (10, 4, 6), (4, 5, 6), (13, 5, 7),
             (3, 6, 7),
         ]
-        dsu, selecionadas = kruskal(7, arestas)
-        self.assertEqual(dsu.grupos, 1)
+        uf, selecionadas = kruskal(7, arestas)
+        self.assertEqual(uf.grupos, 1)
         self.assertEqual(len(selecionadas), 6)
         self.assertEqual(sum(c for _, _, c, _ in selecionadas), 33)
 
     def test_rede_desconectada(self):
         arestas = [(4, 1, 2), (3, 2, 3), (6, 6, 7)]
-        dsu, selecionadas = kruskal(7, arestas)
-        self.assertEqual(dsu.grupos, 4)
+        uf, selecionadas = kruskal(7, arestas)
+        self.assertEqual(uf.grupos, 4)
         self.assertEqual(len(selecionadas), 3)
-        grupos = grupos_isolados(dsu, 7)
-        self.assertEqual(len(grupos), 4)
-        self.assertEqual(sorted(len(g) for g in grupos), [1, 1, 2, 3])
+        isolados = grupos_isolados(uf, 7)
+        self.assertEqual(len(isolados), 4)
+        self.assertEqual(sorted(len(g) for g in isolados), [1, 1, 2, 3])
 
     def test_custos_iguais(self):
         arestas = [(1, 1, 2), (1, 2, 3), (1, 1, 3)]
-        dsu, selecionadas = kruskal(3, arestas)
-        self.assertEqual(dsu.grupos, 1)
+        uf, selecionadas = kruskal(3, arestas)
+        self.assertEqual(uf.grupos, 1)
         self.assertEqual(len(selecionadas), 2)
         self.assertEqual(sum(c for _, _, c, _ in selecionadas), 2)
 
     def test_duplicadas_e_laco(self):
         arestas = [(5, 1, 2), (5, 1, 2), (1, 1, 1), (7, 2, 3)]
-        dsu, selecionadas = kruskal(3, arestas)
-        self.assertEqual(dsu.grupos, 1)
+        uf, selecionadas = kruskal(3, arestas)
+        self.assertEqual(uf.grupos, 1)
         self.assertEqual(len(selecionadas), 2)
         self.assertEqual(sum(c for _, _, c, _ in selecionadas), 12)
 
     def test_consulta_de_conectividade(self):
         arestas = [(1, 1, 2), (1, 3, 4)]
-        dsu, _ = kruskal(4, arestas)
-        self.assertEqual(dsu.encontrar(1), dsu.encontrar(2))
-        self.assertNotEqual(dsu.encontrar(1), dsu.encontrar(3))
+        uf, _ = kruskal(4, arestas)
+        self.assertEqual(uf.encontrar(1), uf.encontrar(2))
+        self.assertNotEqual(uf.encontrar(1), uf.encontrar(3))
 
 
 if __name__ == "__main__":

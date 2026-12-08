@@ -66,9 +66,9 @@ Se duas arestas têm o mesmo custo, pode existir mais de uma MST. O algoritmo es
 
 ## 4. Gerenciamento da conectividade
 
-### 4.1 Union-Find (DSU)
+### 4.1 Union-Find
 
-A estrutura que controla os grupos é um **Disjoint Set Union** (DSU), também chamado de Union-Find. Ela mantém:
+A estrutura que controla os grupos é um **Union-Find** (ou Disjoint Set Union), implementado em `src/union_find.py`. Ela mantém:
 
 - `pai[x]`: o pai de `x` na árvore do grupo;
 - `tamanho[x]`: quantos elementos o grupo de `x` tem (usado na união por tamanho);
@@ -95,7 +95,7 @@ def encontrar(self, x):
 
 ### 4.3 Unir dois grupos
 
-`unir(a, b)` encontra as duas raízes. Se forem iguais, os municípios já estão conectados e a aresta formaria ciclo; retorna `False`. Caso contrário, o grupo menor entra no maior e `grupos` diminui:
+`unir(a, b)` encontra as duas raízes. Se forem iguais, os municípios já estão conectados e a aresta formaria ciclo; retorna `False`. Caso contrário, o grupo menor entra no maior:
 
 ```python
 def unir(self, a, b):
@@ -111,6 +111,8 @@ def unir(self, a, b):
     return True
 ```
 
+O contador `grupos` é decrementado dentro de `unir` a cada união bem-sucedida.
+
 As operações são independentes: `encontrar` responde “a qual grupo pertence?” e `unir` consolida dois grupos. É exatamente o que o enunciado pede no RF04.
 
 ### 4.4 Histórico e consulta de conectividade
@@ -123,7 +125,7 @@ Custo: 3
 Grupos independentes restantes: 6
 ```
 
-O número de grupos restantes é `N - quantidade de arestas selecionadas`. No fim, se `grupos == 1`, a rede está completa. A consulta de conectividade é `encontrar(a) == encontrar(b)`, disponível pela linha de comando:
+O número de grupos restantes é `N - quantidade de arestas selecionadas`. No fim, se `grupos == 1`, a rede está completa. A consulta de conectividade é `uf.encontrar(a) == uf.encontrar(b)`, disponível pela linha de comando:
 
 ```bash
 python3 src/q2.py exemplos/rede_exemplo.txt 1 7
@@ -141,7 +143,7 @@ Na união, a árvore menor é pendurada na maior. Isso limita a altura da árvor
 
 ### 5.3 Efeito medido
 
-O script `src/bench_dsu.py` cria uma cadeia de 10.000 nós (o pior caso para a união ingênua) e compara as duas versões:
+O script `src/benchmark.py --union-find` cria uma cadeia de 10.000 nós (o pior caso para a união ingênua) e compara as duas versões:
 
 | Versão | Tempo |
 |---|---:|
@@ -163,10 +165,10 @@ O ganho é grande porque, sem as otimizações, cada `encontrar` percorre uma ca
 ### 6.2 Espaço
 
 - Lista de arestas: `O(M)`.
-- DSU: dois vetores de tamanho `N + 1`, portanto `O(N)`.
+- Union-Find: dois vetores de tamanho `N + 1`, portanto `O(N)`.
 - Total: `O(N + M)`.
 
-Para o cenário C (50.000 municípios e 250.000 conexões), a memória medida foi de 46,489 MB de pico, incluindo a lista de arestas e a estrutura do DSU.
+Para o cenário C (50.000 municípios e 250.000 conexões), a memória medida foi de 46,489 MB de pico, incluindo a lista de arestas e a estrutura do Union-Find.
 
 ### 6.3 Comparação com alternativas
 
@@ -241,7 +243,7 @@ cd q2
 python3 src/q2.py exemplos/rede_exemplo.txt
 python3 src/gerar_redes.py
 python3 src/benchmark.py dados/rede_C.txt
-python3 src/bench_dsu.py
+python3 src/benchmark.py --union-find
 python3 -m unittest discover -s tests -v
 ```
 
@@ -255,7 +257,8 @@ bash scripts/rodar.sh
 ## Apêndice A — Código principal
 
 ```python
-class DSU:
+# src/union_find.py
+class UnionFind:
     def __init__(self, n):
         self.pai = list(range(n + 1))
         self.tamanho = [1] * (n + 1)
@@ -279,15 +282,14 @@ class DSU:
         return True
 
 
+# src/q2.py
 def kruskal(n, arestas):
-    dsu = DSU(n)
+    uf = UnionFind(n)
     selecionadas = []
     for custo, a, b in sorted(arestas):
-        if a == b:
-            continue
-        if dsu.unir(a, b):
-            selecionadas.append((a, b, custo, dsu.grupos))
-    return dsu, selecionadas
+        if uf.unir(a, b):
+            selecionadas.append((a, b, custo, uf.grupos))
+    return uf, selecionadas
 ```
 
 ## Apêndice B — Evidências de execução
@@ -428,10 +430,10 @@ Situacao: CONECTADA
 Grupos restantes: 1
 ```
 
-### B.5 Comparação do DSU
+### B.5 Comparação do Union-Find
 
 ```text
-=== BENCHMARK DSU ===
+=== BENCHMARK UNION-FIND ===
 Nos: 10000
 Sem otimizacao (s): 1.36039
 Com path compression + union by size (s): 0.010873

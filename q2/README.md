@@ -1,16 +1,16 @@
 # Q2 — Operação Conecta Brasil
 
-Seleção de conexões de fibra óptica com **Kruskal** e **Union-Find (DSU)**.
+Seleção de conexões de fibra óptica com **Kruskal** e **Union-Find**.
 
 ## Estrutura
 
 ```text
 q2/
 ├── src/
-│   ├── q2.py             DSU + Kruskal + programa principal
+│   ├── union_find.py     Union-Find (classe UnionFind)
+│   ├── q2.py             Kruskal + programa principal
 │   ├── gerar_redes.py    gera os cenários A, B, C e a rede desconectada
-│   ├── benchmark.py      mede tempo e memória de um arquivo
-│   └── bench_dsu.py      compara DSU sem e com otimizações
+│   └── benchmark.py      mede tempo/memória e compara Union-Find sem/com otimizações
 ├── scripts/
 │   ├── rodar.sh          gera dados, roda exemplos, benchmarks e testes
 │   ├── build_pdf.sh      gera docs/relatorio_q2.pdf
@@ -155,7 +155,7 @@ echo $?
 - `137` ou `Killed`: o sistema matou o processo por falta de memória.
 - `MemoryError` no `erro.txt`: o Python tentou alocar e não conseguiu; o traceback costuma apontar para `ler_rede` ou `sorted`.
 
-Isso **não é bug do DSU nem do Kruskal**. O DSU usa O(N); o gargalo é a lista de M arestas + ordenação em memória. A complexidade O(M log M) de tempo está correta; o problema é a constante de memória do Python.
+Isso **não é bug do Union-Find nem do Kruskal**. O Union-Find usa O(N); o gargalo é a lista de M arestas + ordenação em memória. A complexidade O(M log M) de tempo está correta; o problema é a constante de memória do Python.
 
 ### 5. Se precisar processar o arquivo de 500 MB
 
@@ -201,10 +201,10 @@ python3 src/benchmark.py dados/rede_C.txt
 
 O benchmark mede o tempo de leitura + Kruskal e o pico de memória com `tracemalloc`.
 
-Para comparar o DSU sem e com otimizações:
+Para comparar o Union-Find sem e com otimizações:
 
 ```bash
-python3 src/bench_dsu.py
+python3 src/benchmark.py --union-find
 ```
 
 ## Testes
@@ -232,9 +232,9 @@ Os testes cobrem:
 ## Complexidade
 
 - Ordenação: `O(M log M)`.
-- DSU: `O(M α(N))` amortizado, com path compression + union by size.
+- Union-Find: `O(M α(N))` amortizado, com path compression + union by size.
 - Total: `O(M log M)`.
-- Espaço: `O(N + M)` para os vetores do DSU e a lista de arestas.
+- Espaço: `O(N + M)` para os vetores do Union-Find e a lista de arestas.
 
 ## Figuras do relatório
 

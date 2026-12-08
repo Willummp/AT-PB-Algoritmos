@@ -1,33 +1,10 @@
 import sys
 
-
-class DSU:
-    def __init__(self, n):
-        # Cada municipio comeca no seu proprio grupo
-        self.pai = list(range(n + 1))
-        self.tamanho = [1] * (n + 1)
-        self.grupos = n
-
-    def encontrar(self, x):
-        # Compressao de caminho: aponta direto para a raiz
-        if self.pai[x] != x:
-            self.pai[x] = self.encontrar(self.pai[x])
-        return self.pai[x]
-
-    def unir(self, a, b):
-        # Uniao por tamanho: a arvore menor entra na maior
-        raiz_a = self.encontrar(a)
-        raiz_b = self.encontrar(b)
-        if raiz_a == raiz_b:
-            return False
-        if self.tamanho[raiz_a] < self.tamanho[raiz_b]:
-            raiz_a, raiz_b = raiz_b, raiz_a
-        self.pai[raiz_b] = raiz_a
-        self.tamanho[raiz_a] += self.tamanho[raiz_b]
-        self.grupos -= 1
-        return True
+from union_find import UnionFind
 
 
+# Le o arquivo da rede: a primeira linha tem N e M; depois vem M linhas "A B C".
+# Retorna N e a lista de arestas como (custo, a, b), pronta para ordenar.
 def ler_rede(caminho):
     with open(caminho, "r", encoding="utf-8") as arquivo:
         n, m = map(int, arquivo.readline().split())
@@ -38,37 +15,41 @@ def ler_rede(caminho):
     return n, arestas
 
 
+# Executa o algoritmo de Kruskal: ordena as arestas pelo custo e vai unindo
+# os grupos, guardando as arestas que nao formam ciclo (a arvore geradora minima).
+# Retorna o Union-Find final e a lista de arestas selecionadas.
 def kruskal(n, arestas):
-    dsu = DSU(n)
+    uf = UnionFind(n)
     selecionadas = []
 
     # Ordena pelo custo; empates sao resolvidos por a e b
     for custo, a, b in sorted(arestas):
-        if a == b:
-            continue
-        if dsu.unir(a, b):
-            selecionadas.append((a, b, custo, dsu.grupos))
+        if uf.unir(a, b):
+            selecionadas.append((a, b, custo, uf.grupos))
 
-    return dsu, selecionadas
+    return uf, selecionadas
 
 
-def grupos_isolados(dsu, n):
+# Agrupa os municipios pela raiz do Union-Find e devolve a lista de grupos isolados.
+def grupos_isolados(uf, n):
     grupos = {}
     for i in range(1, n + 1):
-        raiz = dsu.encontrar(i)
-        if raiz not in grupos:
-            grupos[raiz] = []
-        grupos[raiz].append(i)
+        raiz = uf.encontrar(i)
+        if raiz in grupos:
+            grupos[raiz].append(i)
+        else:
+            grupos[raiz] = [i]
     return list(grupos.values())
 
 
+# Programa principal: le a rede, roda o Kruskal e mostra o resultado.
 def main():
     if len(sys.argv) < 2:
         print("Uso: python3 src/q2.py rede.txt [a b]")
         return
 
     n, arestas = ler_rede(sys.argv[1])
-    dsu, selecionadas = kruskal(n, arestas)
+    uf, selecionadas = kruskal(n, arestas)
 
     custo_total = sum(c for _, _, c, _ in selecionadas)
     custo_todas = sum(c for c, _, _ in arestas)
@@ -90,7 +71,7 @@ def main():
     print()
     print("Custo de todas as conexões:", custo_todas)
 
-    if dsu.grupos == 1:
+    if uf.grupos == 1:
         economia = custo_todas - custo_total
         percentual = 100 * economia / custo_todas if custo_todas > 0 else 0
         print("Economia obtida:", economia)
@@ -101,7 +82,7 @@ def main():
         print()
         print("Situação: PROJETO INVIÁVEL")
         print("Grupos isolados:")
-        for i, grupo in enumerate(grupos_isolados(dsu, n), 1):
+        for i, grupo in enumerate(grupos_isolados(uf, n), 1):
             print("Grupo", i, ":", " ".join(str(x) for x in grupo))
 
     # Grava o historico da construcao da rede
@@ -117,7 +98,7 @@ def main():
         b = int(sys.argv[3])
         print()
         print("Consulta de conectividade:", a, "-", b)
-        print("Conectados:", "SIM" if dsu.encontrar(a) == dsu.encontrar(b) else "NÃO")
+        print("Conectados:", "SIM" if uf.encontrar(a) == uf.encontrar(b) else "NÃO")
 
 
 if __name__ == "__main__":
