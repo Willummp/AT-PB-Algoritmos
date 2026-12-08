@@ -16,7 +16,6 @@ q1/
 ├── docs/
 │   ├── relatorio_q1.md   fonte do relatório
 │   └── relatorio_q1.pdf  relatório técnico
-├── evidencias/           resumos reais das três execuções
 ├── config_5.txt          execução com FPR desejado de 5%
 ├── config_1.txt          execução com FPR desejado de 1%
 ├── config_01.txt         execução com FPR desejado de 0,1%
@@ -74,23 +73,22 @@ A Q1 **não recebe um único `rede.txt`**. Ela recebe um arquivo de configuraç�
 - **Histórico/consultas grandes:** `q1/dados/professor/` (a pasta `dados/` é ignorada pelo Git).
 - **Config novo:** na raiz de `q1/`, por exemplo `config_professor.txt`.
 - Se não quiser copiar, use o caminho do Windows no WSL (`/mnt/c/...`) dentro do config.
-
 - `historico`: um ID por linha;
 - `consultas`: um ID por linha;
 - `gabarito`: `1` ou `0` por linha, na mesma ordem das consultas.
 
-### Se o professor mandar um `historico.txt`
+### Se o professor mandar `historico.txt` e `consultas.txt`
 
-Crie um config novo apontando para o arquivo:
+Coloque os arquivos em `q1/dados/professor/` e ajuste `n`, `p` e os nomes no `config_professor.txt`:
 
 ```text
 n=2000000
-p=0.01
-historico=/caminho/historico_professor.txt
-consultas=dados/consultas.txt
-gabarito=dados/gabarito.txt
-banco=dados/historico_professor.db
-saida=dados/saida_professor.txt
+p=0.05
+historico=dados/professor/historico.txt
+consultas=dados/professor/consultas.txt
+# gabarito=dados/professor/gabarito.txt
+banco=dados/professor/historico.db
+saida=dados/professor/saida.txt
 ```
 
 Rode:
@@ -103,9 +101,9 @@ Os caminhos no config podem ser relativos à pasta `q1` ou absolutos. No WSL, us
 
 O `n` precisa ser o número real de IDs do histórico. Se você subestimar, o filtro fica pequeno e a taxa de falsos positivos sobe; se superestimar, gasta mais memória do que o necessário.
 
-### Se o professor mandar um `consultas.txt`
+### Se o professor mandar só `consultas.txt` (sem `gabarito.txt`)
 
-O código atual exige o `gabarito` para calcular FPR e falsos negativos. Se o professor mandar só as consultas, o programa vai falhar ao abrir o gabarito. Nesse caso, é preciso adaptar o `q1.py` para um modo **sem gabarito**, que apenas classifica as consultas e não calcula as métricas de acerto. O gabarito não é usado para classificar; ele só serve para medir.
+O campo `gabarito` agora é opcional em `q1.py`: basta omitir ou comentar a linha `gabarito=` no config (ou deixá-la vazia). O programa classifica todas as consultas normalmente e ainda calcula alarmes falsos e taxa observada de FPR a partir da verificação definitiva no SQLite, exibindo `N/A (sem gabarito)` apenas para falsos negativos e erros definitivos.
 
 ### Se o professor mandar um único .txt de 500 MB
 

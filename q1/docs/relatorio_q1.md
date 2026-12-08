@@ -475,4 +475,4 @@ python3 src/q1.py config_1.txt
 python3 src/q1.py config_01.txt
 ```
 
-As saídas completas ficam em `dados/saida_5.txt`, `dados/saida_1.txt` e `dados/saida_01.txt`; os resumos usados neste relatório estão em `evidencias/`.
+As saídas completas ficam em `dados/saida_5.txt`, `dados/saida_1.txt` e `dados/saida_01.txt`; os resumos de cada execução são impressos no console e gravados em `dados/resumo_5.txt`, `dados/resumo_1.txt` e `dados/resumo_01.txt` pelo `scripts/rodar.sh`.
